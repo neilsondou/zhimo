@@ -1,0 +1,29 @@
+[package]
+name = "zhimo-app"
+version.workspace = true
+edition.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+llama-cpp-2 = "0.1.161"
+rusqlite = { version = "0.31", features = ["bundled"] }
+superqueue = "0.1"
+moss-tts-nano = { path = "../third_party/moss-tts-nano", default-features = false }
+ort = { version = "=2.0.0-rc.12", default-features = false, features = ["std", "ndarray", "load-dynamic", "api-23"] }
+cpal = "0.18"
+whisper-rs = "0.16"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+futures-util = "0.3"
+zhconv = "0.4.2"
+ureq = { version = "2", features = ["json"] }
+windows-sys = { version = "0.59", features = ["Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_Foundation", "Win32_System_Threading", "Win32_Security"] }
+sqlite-vec = "0.1.9"
+
+[features]
+default = ["cuda"]
+cuda = ["llama-cpp-2/cuda", "whisper-rs/cuda", "moss-tts-nano/cuda", "ort/cuda"]

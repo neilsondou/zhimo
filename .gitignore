@@ -1,0 +1,55 @@
+# 构建产物
+/target/
+/target-cuda/
+crates/ui/target/
+crates/ui/dist/
+crates/ui/.dioxus/
+*.pdb
+*.obj
+
+# 模型、运行库与音色样本（体积大，运行时手动放入）
+/models/
+/samples/
+
+# 训练工程（独立仓库）
+/zhimo_tiny/
+
+# 运行时数据与日志
+/logs/
+*.log
+*.db
+*.sqlite
+config/local.toml
+/backups/
+
+# 仓库只保留根目录 README.md，其余文字说明不进版本库
+*.md
+!/README.md
+
+# IDE / 工具缓存
+.arts/
+.codeartsdoer/
+.codegraph/
+.security/
+.screenshots/
+.trae/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# 依赖与缓存
+node_modules/
+.pnpm-store/
+__pycache__/
+*.pyc
+
+# 环境变量与密钥
+.env
+.env.*
+*.pem
+*.key
+
+# 临时文件
+*.tmp
+*.bak

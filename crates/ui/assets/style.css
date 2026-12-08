@@ -1,0 +1,972 @@
+/* 知默 · 纯暗色三列流
+   硬约束：零彩色、零阴影、纯灰阶、1px 描边、三级圆角(8/12/9999)。 */
+
+/* 本地字体：@font-face 由前端用 asset! 路径注入，避免打包器丢弃。 */
+
+:root {
+    --r8: 8px;
+    --r12: 12px;
+    --rp: 9999px;
+
+    --font-ui: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", "SF Mono", Consolas, monospace;
+
+    --bg: #1F1F1E;
+    --surface: #262625;
+    --surface-2: #2B2B2A;
+    --ink: #E0E0E0;
+    --ink-2: #8A8A8A;
+    --hairline: rgba(255, 255, 255, 0.08);
+    --hairline-strong: rgba(255, 255, 255, 0.16);
+    --orb: #C8C8C6;
+}
+
+/* 浅色主题只换灰阶 token，不引入任何彩色。 */
+.app.theme-light {
+    --bg: #F7F7F5;
+    --surface: #FFFFFF;
+    --surface-2: #EFEFED;
+    --ink: #1B1B1A;
+    --ink-2: #6C6C69;
+    --hairline: rgba(0, 0, 0, 0.08);
+    --hairline-strong: rgba(0, 0, 0, 0.16);
+    --orb: #3A3A38;
+    color-scheme: light;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body,
+#main {
+    height: 100%;
+}
+
+body {
+    background: transparent;
+    overflow: hidden;
+}
+
+.app {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    border-radius: var(--r12);
+    border: 1px solid var(--hairline);
+    overflow: hidden;
+}
+
+/* ---------- 标题栏 32px（无标题文字，整条可拖拽） ---------- */
+
+.titlebar {
+    position: relative;
+    z-index: 70;
+    height: 36px;
+    flex: none;
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-end;
+    user-select: none;
+}
+
+.wc {
+    height: 36px;
+    width: 44px;
+    display: grid;
+    place-items: center;
+    color: var(--ink-2);
+    font-size: 11px;
+    cursor: default;
+    border: none;
+    background: transparent;
+    font-family: var(--font-ui);
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.wc:hover {
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.wc:active {
+    background: var(--surface-2);
+}
+
+/* ---------- 三列流（无竖向分割线） ---------- */
+
+.main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 0.95fr 2.4fr 112px;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.col {
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* 聊天区四边留白（无分割线） */
+.main > .col:nth-child(2) {
+    position: relative;
+    padding: 44px clamp(24px, 3vw, 40px) 30px clamp(88px, 9vw, 140px);
+}
+
+.session-col {
+    overflow: visible;
+}
+
+.session-rail {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.session-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 28px 0;
+}
+
+.session-list::-webkit-scrollbar {
+    display: none;
+}
+
+.session-row {
+    position: relative;
+    flex: none;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 0 0 76px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    overflow: visible;
+    outline: none;
+}
+
+.session-tick {
+    width: 12px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ink-2);
+    opacity: 0.35;
+    transition: width 0.18s ease, opacity 0.18s ease, background 0.18s ease;
+}
+
+.session-row::before {
+    content: "";
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    right: 100%;
+    width: 14px;
+}
+
+.session-row.neighbor .session-tick {
+    width: 14px;
+}
+
+.session-row:focus-visible {
+    outline: 1px solid var(--ink-2);
+    outline-offset: -2px;
+}
+
+.session-row:hover .session-tick,
+.session-row:focus-visible .session-tick,
+.session-row.hover .session-tick {
+    width: 26px;
+    background: var(--ink);
+    opacity: 0.95;
+}
+
+.session-row-actions {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+    gap: 0;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.session-row.hover .session-row-actions {
+    display: flex;
+    pointer-events: auto;
+}
+
+.session-popover {
+    position: fixed;
+    right: 128px;
+    top: 64px;
+    width: 236px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: var(--r12);
+    background: transparent;
+    color: var(--ink);
+    cursor: default;
+    z-index: 80;
+    isolation: isolate;
+    animation: sessionPopIn 0.16s ease;
+}
+
+/* 只在预览周围一小圈虚化背景，不做实体卡片。 */
+.session-popover::before {
+    content: "";
+    position: absolute;
+    inset: -10px -12px;
+    border-radius: 18px;
+    -webkit-backdrop-filter: blur(9px) saturate(0.85);
+    backdrop-filter: blur(9px) saturate(0.85);
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 42%, transparent 82%);
+    mask-image: radial-gradient(ellipse at center, #000 42%, transparent 82%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+@keyframes sessionPopIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.session-popover-time {
+    margin-top: 0;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-2);
+    opacity: 0.75;
+}
+
+.session-preview-list {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 132px;
+    overflow: hidden;
+}
+
+.session-preview {
+    display: flex;
+    gap: 7px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--ink-2);
+}
+
+.session-preview.user {
+    color: var(--ink);
+}
+
+.session-preview-role {
+    flex: none;
+    width: 24px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    opacity: 0.7;
+}
+
+.session-preview-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.session-action {
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.session-action svg {
+    width: 10px;
+    height: 10px;
+    display: block;
+}
+
+.session-action:hover,
+.session-action:focus-visible {
+    color: var(--ink);
+    outline: none;
+}
+
+.session-action.danger:hover,
+.session-action.danger:focus-visible {
+    color: var(--ink);
+}
+
+.session-new {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    margin: 10px 0 18px 76px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.session-new:hover {
+    background: var(--surface-2);
+    border-color: var(--ink-2);
+    color: var(--ink);
+}
+
+.empty-chat {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    pointer-events: none;
+    color: var(--ink-2);
+}
+
+.empty-chat-t {
+    font-size: 14px;
+    color: var(--ink);
+}
+
+
+/* 左栏：思考球与状态条作为一组垂直居中，球下留白更大 */
+.main > .col:nth-child(1) {
+    justify-content: center;
+}
+
+/* ---------- 左栏：Orb（thinking-orbs 风格状态动效） ---------- */
+
+.orb-stage {
+    position: relative;
+    flex: none;
+    height: 236px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding-left: 64px;
+}
+
+.orb-stage canvas {
+    display: block;
+}
+
+
+/* ---------- 输入框上方：无外框状态条（只显示两行，上行虚化，不展开） ---------- */
+
+.ticker-wrap {
+    position: relative;
+    flex: none;
+    margin: 0 0 8px 19px;
+}
+
+/* 左栏：状态条无边框，只留两行文字 */
+.main > .col:nth-child(1) .ticker-wrap {
+    margin: 12px 20px 0 calc(50% - 68px);
+}
+
+.ticker {
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    text-align: left;
+    font: inherit;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    user-select: none;
+    overflow: hidden;
+}
+
+.sline {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    animation: lineIn 0.45s ease;
+    transition: filter 0.3s ease, opacity 0.3s ease;
+}
+
+
+
+.sline-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sline.focus {
+    color: var(--ink);
+    opacity: 0.95;
+}
+
+.sline.blur {
+    filter: blur(0.9px);
+    opacity: 0.45;
+}
+
+.sline.dim {
+    filter: blur(0.4px);
+    opacity: 0.3;
+}
+
+@keyframes lineIn {
+    from {
+        transform: translateY(4px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes modalIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, calc(-50% + 6px)) scale(0.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+
+.dialogue-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.app.switching .dialogue-stage,
+.app.switching .composer {
+    pointer-events: none;
+}
+
+.dialogue-stage.slide-out-down {
+    animation: dialogueOutDown 0.13s ease-in forwards;
+}
+
+.dialogue-stage.slide-out-up {
+    animation: dialogueOutUp 0.13s ease-in forwards;
+}
+
+.dialogue-stage.slide-in-up {
+    animation: dialogueInUp 0.19s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+.dialogue-stage.slide-in-down {
+    animation: dialogueInDown 0.19s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+@keyframes dialogueOutDown {
+    to { transform: translateY(28px); opacity: 0; }
+}
+
+@keyframes dialogueOutUp {
+    to { transform: translateY(-28px); opacity: 0; }
+}
+
+@keyframes dialogueInUp {
+    from { transform: translateY(-28px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes dialogueInDown {
+    from { transform: translateY(28px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.thread {
+    flex: 1;
+    width: 100%;
+    max-width: 100%;
+    contain: inline-size;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px 0 20px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.thread::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+}
+
+/* 内容不足一屏时贴底，超出时可正常滚动（flex-end 在溢出时会裁剪顶部） */
+.thread::before {
+    content: "";
+    margin-top: auto;
+}
+
+.bubble {
+    max-width: 86%;
+    width: fit-content;
+    margin: 8px 16px;
+    padding: 0;
+    border-radius: 0;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    line-height: 1.65;
+    transition: opacity 0.4s ease, filter 0.4s ease;
+    white-space: pre-wrap;
+    text-align: left;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+    min-width: 0;
+}
+
+.bubble.user {
+    background: transparent;
+}
+
+.bubble.bc {
+    font-size: 12px;
+    padding: 0;
+    opacity: 0.55;
+    background: transparent;
+}
+
+.bubble.old {
+    opacity: 0.3;
+    filter: blur(0.3px);
+}
+
+/* 一行消息：气泡；操作按钮悬停在气泡下方的行距里，不占布局 */
+.mrow {
+    position: relative;
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    padding: 0 16px 20px;
+}
+
+.mrow .bubble {
+    margin: 8px 0 0;
+    justify-self: start;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.mrow.end .bubble {
+    justify-self: end;
+}
+
+.acts {
+    position: absolute;
+    bottom: 2px;
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+    z-index: 2;
+}
+
+.mrow.start .acts {
+    left: 22px;
+}
+
+.mrow.end .acts {
+    right: 22px;
+}
+
+.mrow:hover .acts {
+    opacity: 1;
+}
+
+.act {
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 10px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.act:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+}
+
+/* 点空白处关闭菜单/弹窗 */
+.scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+}
+
+/* 确认弹窗 */
+.confirm {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(300px, calc(100vw - 64px));
+    padding: 16px 16px 14px;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--r12);
+    background: var(--surface);
+    z-index: 40;
+    animation: modalIn 0.18s ease-out;
+}
+
+.confirm-t {
+    font-size: 13px;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+}
+
+.confirm-h {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--ink-2);
+}
+
+.confirm-row {
+    margin-top: 14px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.cbtn {
+    height: 30px;
+    padding: 0 14px;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--rp);
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.cbtn:hover {
+    color: var(--ink);
+    background: var(--surface-2);
+}
+
+.cbtn.ok {
+    border-color: var(--ink-2);
+    color: var(--ink);
+}
+
+
+/* think 折叠块 */
+.think {
+    margin-bottom: 8px;
+    padding-left: 10px;
+    border-left: 1px solid var(--hairline-strong);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--ink-2);
+}
+
+.think summary {
+    cursor: pointer;
+    list-style: none;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+    user-select: none;
+}
+
+.think summary::-webkit-details-marker {
+    display: none;
+}
+
+.think summary::before {
+    content: "◇ ";
+}
+
+.think[open] summary::before {
+    content: "◆ ";
+}
+
+.think p {
+    margin-top: 6px;
+}
+
+
+/* ---------- 输入区 ---------- */
+
+.composer {
+    flex: none;
+    display: flex;
+    gap: 10px;
+    padding: 6px 0 16px;
+    align-items: center;
+}
+
+
+.composer input {
+    flex: 1;
+    height: 42px;
+    border-radius: var(--rp);
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 0 18px;
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.composer input::placeholder {
+    color: var(--ink-2);
+}
+
+.composer input:focus {
+    border-color: var(--ink-2);
+    background: var(--surface-2);
+}
+
+.composer input:focus-visible {
+    outline: 1px solid var(--ink-2);
+    outline-offset: 2px;
+}
+
+.send {
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--rp);
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease, border-color 0.18s ease;
+}
+
+.send svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+    transition: transform 0.18s ease;
+}
+
+.send:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+}
+
+.send:hover svg {
+    transform: translateY(-1px);
+}
+
+.send:active {
+    transform: scale(0.92);
+}
+/* ---------- 启动页（纯黑无边框小窗） ---------- */
+
+.splash {
+    height: 100dvh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 22px 24px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r12);
+    overflow: hidden;
+    user-select: none;
+}
+
+.splash-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.splash-orb-wrap {
+    width: 48px;
+    height: 48px;
+    flex: none;
+    display: grid;
+    place-items: center;
+}
+
+.splash-orb {
+    display: block;
+}
+
+.splash-brand {
+    font-size: 15px;
+    letter-spacing: 0.18em;
+    color: var(--ink);
+}
+
+.splash-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    min-width: 0;
+}
+
+.splash-status {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.splash-step {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    max-width: 320px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.splash-log {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0 0 2px 0;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink-2);
+    opacity: 0.55;
+    cursor: pointer;
+    transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.splash-log svg {
+    width: 13px;
+    height: 13px;
+    display: block;
+}
+
+.splash-log:hover {
+    color: var(--ink);
+    opacity: 1;
+    border: 0;
+    background: transparent;
+}
+
+.splash-track {
+    width: 120px;
+    height: 1px;
+    background: var(--hairline-strong);
+    overflow: hidden;
+}
+
+.splash-sweep {
+    width: 42%;
+    height: 100%;
+    background: var(--ink-2);
+    animation: splashSweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes splashSweep {
+    0% { transform: translateX(-110%); }
+
+    100% { transform: translateX(360%); }
+}
+
+.splash-error {
+    max-width: 320px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--ink);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.splash-actions {
+    display: flex;
+    justify-content: flex-start;
+    gap: 8px;
+    margin-top: 2px;
+}
